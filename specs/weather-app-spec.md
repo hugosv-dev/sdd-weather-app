@@ -71,7 +71,7 @@ entre **Celsius** e **Fahrenheit**. A prioridade é a experiência em
 | Velocidade do vento  | km/h             | Inteiro (ex.: `14 km/h`).                                |
 | Pressão atmosférica  | hPa              | Inteiro (ex.: `1013 hPa`).                               |
 | Precipitação         | mm               | Uma casa decimal (ex.: `2,4 mm`).                        |
-| Datas                | —                | Dia da semana abreviado e dia/mês em pt-BR (ex.: `ter, 19/11`); o primeiro dia exibe `Hoje, 18/11`. |
+| Datas                | —                | Dia da semana abreviado e dia/mês em pt-BR (ex.: `qua, 19/11`); o primeiro dia exibe `Hoje, 18/11`. |
 
 - A conversão °C → °F parte do **valor original do provedor** e só depois
   arredonda, para evitar erro acumulado.
@@ -175,7 +175,7 @@ testes automatizados.
   devolver menos dias, são exibidos os dias recebidos (ver EC-08).
 - **AC-04.2** — *Dado* a lista de dias, *quando* exibida, *então* o primeiro é
   rotulado `Hoje, 18/11` (rótulo no lugar do dia da semana, seguido da data) e
-  os demais mostram dia da semana e data em pt-BR (ex.: `ter, 19/11`).
+  os demais mostram dia da semana e data em pt-BR (ex.: `qua, 19/11`).
 - **AC-04.3** — *Dado* cada dia da previsão, *quando* exibido, *então* mostra
   temperatura mínima, temperatura máxima, condição (texto), precipitação total
   e vento máximo.

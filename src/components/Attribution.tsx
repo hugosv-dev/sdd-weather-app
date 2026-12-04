@@ -9,7 +9,7 @@ export default function Attribution() {
       >
         Dados: Open-Meteo
       </a>
-      <p>Laboratório educacional · dados locais de exemplo, não são uma previsão em tempo real.</p>
+      <p>Laboratório educacional · dados meteorológicos fornecidos pela Open-Meteo.</p>
     </footer>
   );
 }

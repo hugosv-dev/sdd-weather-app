@@ -78,44 +78,32 @@ pnpm test:e2e        # testes E2E (Playwright)
 
 ---
 
-## Demonstração do módulo 06
+## Usando o Weather App
 
-Execute `pnpm dev` e abra a URL indicada pelo Vite. A UI usa **dados locais
-fixos**, sem consultar a Open-Meteo; não representa o clima em tempo real.
+Execute `pnpm dev` e abra a URL indicada pelo Vite. A aplicação consulta as
+APIs públicas da Open-Meteo diretamente, sem chave; é necessária conexão.
 
-- Busque **Curitiba** para seleção automática, **Santa Cruz** para escolher
-  entre cinco homônimas ou **Cidade** para conferir um nome longo sem região.
-  Outros termos sem correspondência mostram o estado vazio.
-- Em **Cenário local**, escolha dados completos, três dias parciais, ausência
-  de clima atual, vazio, erro de busca/clima ou carregamento.
-  Trocar o cenário reinicia busca/clima, preservando a unidade na sessão.
-- Faça a busca após escolher o cenário. Carregamentos permanecem até clicar
-  em **Concluir busca simulada**/**Concluir clima simulado**; erros se
-  recuperam com **Tentar novamente**, sem redigitar.
-- °C/°F funciona antes ou durante o carregamento e entre cidades;
-  recarregar a página volta à orientação inicial e a Celsius.
+- Busque uma cidade e escolha o resultado desejado quando houver homônimos.
+  Um único resultado é selecionado automaticamente; nenhum resultado mostra
+  o estado vazio.
+- Em caso de falha, use **Tentar novamente** para repetir apenas a operação
+  que falhou. Uma nova busca conserva o clima até selecionar outra cidade.
+- °C/°F funciona antes ou durante o carregamento e entre cidades sem nova
+  consulta; recarregar a página volta à orientação inicial e a Celsius.
 
-`pnpm lint` e `pnpm build` validam esta entrega. `pnpm test` ainda termina
-com **No test files found**: a suíte e seu setup estão previstos no módulo 08
-(T-26 e tarefas de teste), sem alterar o runner para simular aprovação.
-`tests/.gitkeep` apenas preserva o diretório esperado pelo comando de lint.
-A verificação de UI não substitui essa suíte nem uma auditoria WCAG completa.
-
-No módulo 07, T-21 remove `src/fixtures/weather.ts`, o painel `DemoControls`
-e o estado simulado de busca/clima, conectando `useWeather` aos mesmos
-componentes de apresentação. Não manter mock como fallback de erro.
+As evidências e pendências das verificações constam no
+[backlog](tasks/weather-app-tasks.md#evidências-e-pendências-dos-módulos-0711).
 
 ## Arquitetura do app
 
 ```text
 src/
 ├── components/      # apresentação (um componente por arquivo)
-│   └── states/      # loading, erro, vazio
 ├── hooks/           # orquestração (useWeather)
 ├── services/        # acesso a dados (Open-Meteo) isolado
 ├── lib/             # funções puras (conversão, formatação, códigos WMO)
 ├── types/           # contratos compartilhados
-├── styles/          # Tailwind + estilos globais
+├── index.css        # Tailwind + estilos globais
 ├── App.tsx          # composição da tela
 └── main.tsx         # bootstrap React
 ```

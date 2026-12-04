@@ -1,4 +1,5 @@
 import { formatCityLabel } from '../lib/format';
+import { errorMessage } from '../lib/errorMessages';
 import type { Unit, WeatherState } from '../types/weather';
 import CurrentWeatherCard from './CurrentWeatherCard';
 import ForecastList from './ForecastList';
@@ -25,11 +26,7 @@ export default function WeatherPanel({ weather, unit, onRetry }: WeatherPanelPro
       <h2 className="mb-3 break-words text-xl font-semibold">{formatCityLabel(weather.city)}</h2>
       <StatusMessage
         kind={weather.status === 'error' ? 'error' : 'status'}
-        message={
-          weather.status === 'error'
-            ? 'Serviço de clima indisponível no momento. Tente novamente.'
-            : 'Carregando clima…'
-        }
+        message={weather.status === 'error' ? errorMessage(weather.error) : 'Carregando clima…'}
         onRetry={weather.status === 'error' ? onRetry : undefined}
       />
     </section>

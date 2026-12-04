@@ -78,17 +78,32 @@ pnpm test:e2e        # testes E2E (Playwright)
 
 ---
 
+## Usando o Weather App
+
+Execute `pnpm dev` e abra a URL indicada pelo Vite. A aplicação consulta as
+APIs públicas da Open-Meteo diretamente, sem chave; é necessária conexão.
+
+- Busque uma cidade e escolha o resultado desejado quando houver homônimos.
+  Um único resultado é selecionado automaticamente; nenhum resultado mostra
+  o estado vazio.
+- Em caso de falha, use **Tentar novamente** para repetir apenas a operação
+  que falhou. Uma nova busca conserva o clima até selecionar outra cidade.
+- °C/°F funciona antes ou durante o carregamento e entre cidades sem nova
+  consulta; recarregar a página volta à orientação inicial e a Celsius.
+
+As evidências e pendências das verificações constam no
+[backlog](tasks/weather-app-tasks.md#evidências-e-pendências-dos-módulos-0711).
+
 ## Arquitetura do app
 
 ```text
 src/
 ├── components/      # apresentação (um componente por arquivo)
-│   └── states/      # loading, erro, vazio
 ├── hooks/           # orquestração (useWeather)
 ├── services/        # acesso a dados (Open-Meteo) isolado
 ├── lib/             # funções puras (conversão, formatação, códigos WMO)
 ├── types/           # contratos compartilhados
-├── styles/          # Tailwind + estilos globais
+├── index.css        # Tailwind + estilos globais
 ├── App.tsx          # composição da tela
 └── main.tsx         # bootstrap React
 ```

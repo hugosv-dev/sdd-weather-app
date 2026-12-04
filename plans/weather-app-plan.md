@@ -618,8 +618,8 @@ Protocolo de evidências:
   SO/dispositivo, real/emulado e resultado por fluxo. Safari/iOS real, Android
   e versões indisponíveis exigem sessão complementar; não reduzir a matriz.
 - **NFR-07/10:** revisar HTTPS, armazenamento, tratamento textual, origens
-  de rede e termos de uso educacional/atribuição. Registrar o terceiro
-  Google Fonts do template; a decisão sobre fonte continua em §10.2.
+  de rede e termos de uso educacional/atribuição. Verificar a distribuição
+  da licença da fonte Inter auto-hospedada descrita em §10.2.
 
 Tempo de laboratório é indicativo. Se uma verificação não couber ou faltar
 ambiente/ferramenta, registrar **pendente**, responsável e sessão complementar.
@@ -669,5 +669,5 @@ verificações manuais e medições dos NFRs, não apenas o checklist automátic
 | Resposta antiga sobrescreve a tela                                                          | R-06          | `AbortController` por fatia e descarte após `await`; teste no hook.                                        |
 | HTTP 429 no plano gratuito (limites por IP)                                                 | R-01          | Busca só ao confirmar; sem nova tentativa automática; mensagem específica.                                 |
 | Contraste insuficiente nos cartões translúcidos                                             | R-09          | Texto claro sobre `night-900`, cartões `bg-white/5` com borda; medição manual (9.3).                       |
-| Google Fonts em `index.html`: requisição a terceiro (expõe o IP) e custo no carregamento    | NFR-04, NFR-07 | Mantido no laboratório (já vem no template). Alternativa: fonte do sistema ou Inter auto-hospedada.       |
+| Carregamento e licença da fonte Inter                                                        | NFR-04, NFR-07 | Inter auto-hospedada, com licença OFL distribuída; fallback de sistema e `font-display: swap`. Sem requisições do app ao Google Fonts. |
 | Mudança no formato das respostas da Open-Meteo                                              | —             | Mapeadores isolados em `services/`, testados com fixtures; trocar de provedor afeta só essa camada.         |

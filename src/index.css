@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/InterVariable.woff2') format('woff2');
+}
+
 @layer base {
   body {
     @apply m-0 min-w-0 bg-night-900 font-sans text-slate-50 antialiased;

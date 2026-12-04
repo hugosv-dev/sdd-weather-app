@@ -14,6 +14,11 @@
   body {
     @apply m-0 min-w-0 bg-night-900 font-sans text-slate-50 antialiased;
     color-scheme: dark;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(109, 124, 255, 0.18), transparent 40%),
+      radial-gradient(circle at 80% 10%, rgba(139, 155, 255, 0.12), transparent 35%),
+      #0b1020;
+    background-attachment: fixed;
   }
 
   :focus-visible {

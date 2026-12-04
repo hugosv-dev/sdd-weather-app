@@ -91,7 +91,7 @@ test('homônimos podem ser escolhidos pelo teclado', async ({ page }) => {
   const choice = page.getByRole('button', { name: 'Curitiba, Portugal' });
   await expect(choice).toBeVisible();
   expect(network.counts().forecastCalls).toBe(0);
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
   await expect(choice).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(
@@ -99,6 +99,12 @@ test('homônimos podem ser escolhidos pelo teclado', async ({ page }) => {
       .getByRole('region', { name: 'Clima atual' })
       .getByRole('heading', { name: 'Curitiba, Portugal' }),
   ).toBeVisible();
+  const toggle = page.getByRole('button', { name: /cidades encontradas/i });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(choice).toBeVisible();
+  expect(network.counts()).toEqual({ geocodingCalls: 1, forecastCalls: 1 });
 });
 
 test('texto de marcação é exibido como texto, nunca interpretado', async ({ page }) => {
@@ -166,16 +172,19 @@ for (const width of [320, 375]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
-    const targets = await page.locator('button, input').evaluateAll((elements) =>
-      elements.map((element) => {
-        const { width, height } = element.getBoundingClientRect();
-        return { width, height };
-      }),
-    );
-    expect(targets.length).toBeGreaterThan(0);
-    for (const target of targets) {
-      expect(target.width).toBeGreaterThanOrEqual(44);
-      expect(target.height).toBeGreaterThanOrEqual(44);
+    for (const expanded of [false, true]) {
+      if (expanded) await page.getByRole('button', { name: /cidades encontradas/i }).click();
+      const targets = await page.locator('button:visible, input:visible').evaluateAll((elements) =>
+        elements.map((element) => {
+          const { width, height } = element.getBoundingClientRect();
+          return { width, height };
+        }),
+      );
+      expect(targets.length).toBeGreaterThan(0);
+      for (const target of targets) {
+        expect(target.width).toBeGreaterThanOrEqual(44);
+        expect(target.height).toBeGreaterThanOrEqual(44);
+      }
     }
   });
 }

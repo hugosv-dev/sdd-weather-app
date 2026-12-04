@@ -22,7 +22,7 @@ export default function SearchForm({ onSearch, disabled = false }: SearchFormPro
       role="search"
       aria-label="Buscar cidade"
       noValidate
-      className="min-w-0 flex-1"
+      className="min-w-0 flex-1 sm:w-96"
       onSubmit={(event) => {
         event.preventDefault();
         if (disabled) return;
@@ -35,21 +35,24 @@ export default function SearchForm({ onSearch, disabled = false }: SearchFormPro
         onSearch(result.query);
       }}
     >
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-200">
+      <label htmlFor={id} className="sr-only">
         Cidade
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/20 bg-white/5 p-1.5 backdrop-blur-md focus-within:border-accent-400">
+        <span aria-hidden="true" className="pl-2">
+          🔍
+        </span>
         <input
           id={id}
           name="city"
           type="text"
           autoComplete="off"
-          placeholder="Ex.: Curitiba"
+          placeholder="Buscar cidade…"
           disabled={disabled}
           value={query}
           aria-invalid={error !== null}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="control min-w-0 flex-1"
+          className="min-h-11 min-w-0 flex-1 rounded-md bg-transparent px-1 text-base text-white placeholder:text-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
           onChange={(event) => {
             setQuery(event.target.value);
             setError(null);

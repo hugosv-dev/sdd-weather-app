@@ -32,7 +32,7 @@ Sem isso, os assets seriam buscados na raiz do domínio e dariam 404.
 
 ```bash
 VITE_BASE=/sdd-weather-app/app/ pnpm build
-pnpm preview
+VITE_BASE=/sdd-weather-app/app/ pnpm preview
 ```
 
 ## Configuração do repositório (uma vez)

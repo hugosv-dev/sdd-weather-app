@@ -1,6 +1,7 @@
 # Backlog de tarefas — Weather App
 
-> **Fase:** Code (módulo 06) · **Status:** UI implementada; aceite completo de testes pendente.
+> **Fase:** Test/Review local · **Status:** integração e testes automatizados implementados;
+> verificações manuais, revisão remota e entrega permanecem pendentes.
 > Fontes: [spec](../specs/weather-app-spec.md), [plano](../plans/weather-app-plan.md)
 > e [referência de numeração](../workshop/module-05-tasks/solution.md).
 
@@ -60,7 +61,27 @@ Evidências da entrega (2026-12-04):
 | Contraste composto | 77 amostras de texto na tela completa: mínimo 6,65:1; bordas de controles mínimo 6,61:1; placeholder 7,45:1. Cálculo com cores computadas e composição alfa sobre o fundo uniforme efetivo. Não equivale a auditoria de todas as combinações/estados WCAG. |
 | Teclado e datas | Tab/Enter/Espaço na busca/unidade/seleção/retry e foco visível de 2 px conferidos. Em Honolulu, `Hoje, 18/11` e `qua, 19/11` preservados. Roles e nomes acessíveis inspecionados; escuta com leitor de tela e demais navegadores ficam para T-17/T-25. |
 
-O roteiro de reprodução está no [README](../README.md#demonstração-do-módulo-06).
+O roteiro da demonstração foi substituído no README após a integração real.
+
+## Evidências e pendências dos módulos 07–11
+
+Registro de 2026-12-04; os resultados automatizados não substituem o aceite
+manual nem as verificações em dispositivos reais.
+
+| Etapa | Resultado e pendências |
+| --- | --- |
+| 07 — API | Integração implementada. Consultas HTTPS diretas aos endpoints reais retornaram cinco cidades para Curitiba e forecast com dados atuais e cinco dias. Falta conferir no navegador cidade válida, inexistente e offline → retry → recuperação sem interceptação. |
+| 08 — Testes | `pnpm lint`, `pnpm build`, `pnpm test` (93 testes) e `pnpm test:coverage` passaram; cobertura informativa de instruções 95,87%. `pnpm test:e2e --workers=2`: 24 testes, incluindo 12 em Chromium e 12 em iPhone 13/WebKit emulado no Linux. O Playwright usa build WebKit alternativo pois o SO não é oficialmente suportado. T-26 e T-14 a T-16/T-22 a T-24 ainda precisam ser confrontadas integralmente com seus critérios, inclusive a ampliação das fixtures compartilhadas e casos específicos não testados. |
+| 09 — Hardening | A fonte Inter foi auto-hospedada e sua licença distribuída; layout e alvos ≥ 44 × 44 px verificados automaticamente em 320 e 375 px nos dois projetos E2E. Permanecem pendentes auditoria completa de contraste e leitor de tela, inspeção dos demais estados e larguras, revisão integral EC-01 a EC-15 e medições dos NFRs. |
+| 10 — Review | Revisão local identificou e corrigiu workflow do Pages apontando para um workflow inexistente e omitindo o site do workshop. PR, revisão automatizada remota, checks e feedback dependem de confirmação separada e ainda não ocorreram. |
+| 11 — Delivery | Build com `VITE_BASE=/sdd-weather-app/app/` e montagem local serviram HTML, CSS, JS, favicon e markdown nas URLs esperadas. O workflow foi ajustado localmente; execução no GitHub, configuração do Pages e validação pública ainda não ocorreram. |
+
+**Aceite complementar:** responsável pela validação: pessoa mantenedora do
+projeto, em sessão complementar. Executar protocolo do plano §9.3 para
+WCAG 2.2 AA com leitor de tela e contraste por elemento; Lighthouse móvel/4G
+com os dois marcos de NFR-04; matriz completa das duas últimas versões e
+dispositivos de NFR-06; confirmar termos atuais de uso e atribuição NFR-10.
+Nenhum desses itens é considerado aprovado por ausência de evidência.
 
 ### T-01 — Definir tipos do domínio e fixture de UI
 
@@ -527,7 +548,8 @@ por papel/rótulo, sem sleeps fixos nem assertions em detalhes internos.
 Nenhum FR sem tarefa. NFR-01/02/03/08: T-13/T-16/T-17;
 NFR-05/07: T-20/T-23/T-18; NFR-09: T-14/T-22/T-23/T-24;
 NFR-04/06/10: T-25. ECs permanecem nos critérios das tarefas e na revisão T-18.
-A cobertura é planejada: todas as tarefas estão pendentes.
+A tabela descreve rastreabilidade planejada; o estado e as evidências atuais
+estão no registro dos módulos acima.
 
 ## Decisões adotadas e validações pendentes
 
@@ -544,4 +566,4 @@ Mudanças de escopo ou aceite ainda exigem revisão desses artefatos.
 | NFR-02/03: WCAG 2.2 AA, leitor de tela e contraste não se comprovam só com lint/E2E. | Executar o protocolo manual do plano §9.3 em T-17; falta de ferramenta/tempo mantém evidência pendente, sem reduzir os requisitos. |
 | NFR-04: métricas ainda não medidas. | Spec §5.1 define os marcos; plano §9.3 define o protocolo. Executar T-25 com ferramentas/API disponíveis, mantendo ≤ 3 s/≤ 2 s. |
 | NFR-06: projetos atuais não cobrem a matriz completa/dispositivos reais. | OQ-08 resolvida mantendo WCAG AA e duas últimas versões; plano §9.3 separa sessão/aceite. T-25 precisa de validação complementar das versões/ambientes faltantes. |
-| NFR-07: Google Fonts externo expõe IP; NFR-10 depende dos termos. | Uso educacional/não comercial adotado (A-06/OQ-06). Em T-25, verificar termos/atribuição e decidir fonte do sistema/auto-hospedada ou tratamento explícito do terceiro conforme plano §10.2; não afirmar ausência de terceiros. |
+| NFR-07: fontes externas expõem IP; NFR-10 depende dos termos. | Inter está auto-hospedada no app; o site separado do workshop ainda usa Google Fonts. Verificar os termos e a atribuição em T-25; não afirmar ausência de terceiros no workshop. |

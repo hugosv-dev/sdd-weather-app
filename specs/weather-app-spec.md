@@ -1,11 +1,13 @@
 # Especificação de Produto — Weather App
 
-> **Status:** rascunho para revisão · **Fase:** Spec · **Entrada:**
+> **Status:** aprovada para implementação da v1 educacional · **Fase:** Spec · **Entrada:**
 > [`discovery.md`](./discovery.md)
 >
 > Esta spec descreve **o quê** o produto faz e **como é aceito**, sem prescrever
-> implementação. Onde o discovery não decidiu, a spec adota um **valor
-> provisório** (listado em Assumptions) e registra a dúvida em **Open Questions**.
+> implementação. A premissa adotada é uma **v1 educacional/não comercial,
+> anônima e sem persistência**, com as decisões das seções 7 e 10.
+> Aprovar esta spec autoriza implementar o escopo; não declara o produto
+> implementado, testado, licenciado ou conforme aos NFRs.
 >
 > Convenção de IDs: `PE` persona · `D` decisão · `FR` requisito funcional ·
 > `US` user story · `AC` critério de aceite · `NFR` requisito não-funcional ·
@@ -250,6 +252,27 @@ Metas **verificáveis em laboratório** (sem telemetria de produção, ver D-04)
 
 ---
 
+### 5.1 Aprovação do escopo e aceite do produto
+
+A implementação segue a sequência didática UI com mocks → API real → testes →
+hardening. Mocks e estado temporário são meios de desenvolver a UI, não
+evidência de atendimento dos requisitos de integração; devem sair do caminho
+de execução da aplicação ao conectar a API.
+
+O aceite final exige os ACs e NFRs acima, sem redução por tempo de laboratório.
+Medições ou ambientes indisponíveis ficam **pendentes**, com responsável e
+validação complementar, não aprovados por ausência de evidência.
+
+Para NFR-04, o marco inicial de interatividade é a interface de busca visível
+e habilitada, com handlers de busca e unidade operacionais. Medir desde o
+início da navegação, em build de produção com perfil móvel/4G simulada.
+O segundo intervalo começa na seleção da cidade e termina com sua identificação
+e os seis campos de clima atual renderizados, usando placeholders quando
+ausentes. Registrar método e timestamps; uma pontuação Lighthouse ou duração
+HTTP isolada não substitui esses intervalos.
+
+---
+
 ## 6. Edge Cases
 
 | ID    | Situação                                                              | Comportamento esperado                                                                                                                                  |
@@ -274,8 +297,12 @@ Metas **verificáveis em laboratório** (sem telemetria de produção, ver D-04)
 
 ## 7. Assumptions
 
-Premissas adotadas para que a spec seja testável. Cada uma deve ser confirmada
-ou descartada; as que dependem de decisão estão ligadas a uma Open Question.
+Premissas adotadas para a v1 educacional. A recomendação aprovada mantém o
+escopo existente: web anônima/não comercial, busca ao confirmar, sem cache
+ou persistência, apenas temperatura conversível e datas no fuso da cidade.
+As condições externas (internet, disponibilidade e termos do provedor)
+ainda precisam ser verificadas no ambiente; não são fatos comprovados pela
+aprovação. Mudanças nas premissas exigem revisão dos critérios associados.
 
 | ID   | Premissa                                                                                                                                         | Se for falsa                                              | Ligada a |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | -------- |
@@ -335,11 +362,13 @@ Itens que **não** serão feitos na v1:
 
 ## 10. Open Questions
 
-Cada pergunta tem um **valor provisório** adotado nesta spec, para não bloquear
-o desenvolvimento. Se a resposta for diferente, os critérios ligados devem ser
-revistos.
+As perguntas abaixo estão **resolvidas para o escopo da v1 educacional** com
+as decisões recomendadas. Os IDs OQ são preservados para rastreabilidade;
+reabrir uma decisão exige revisar os critérios e o plano.
+OQ-08 mantém a matriz completa e WCAG 2.2 AA: disponibilidade de ferramentas
+ou dispositivos afeta a execução da validação, não o requisito aprovado.
 
-| ID    | Pergunta                                                                                                  | Adotado provisoriamente                              | Impacto se a resposta mudar                                                              |
+| ID    | Pergunta                                                                                                  | Decisão adotada para a v1                             | Impacto se a resposta mudar                                                              |
 | ----- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | OQ-01 | A busca deve sugerir cidades **enquanto o usuário digita** ou só ao confirmar?                           | Só ao confirmar (A-04).                              | Muda FR-01, o volume de consultas (R-01) e os testes de busca.                           |
 | OQ-02 | A unidade escolhida e/ou a última cidade devem ser **lembradas** no navegador entre visitas?             | Não lembrar (A-07).                                  | Exige armazenamento local, novos AC e tratamento de dados antigos.                      |

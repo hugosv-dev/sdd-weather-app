@@ -1,11 +1,14 @@
 # Plano Técnico — Weather App
 
-> **Status:** rascunho para revisão · **Fase:** Plan · **Fonte da verdade:**
+> **Status:** aprovado para implementação do laboratório · **Fase:** Plan · **Fonte da verdade:**
 > [`weather-app-spec.md`](../specs/weather-app-spec.md)
 >
 > Define **como** atender a spec: decisões e contratos (tipos e assinaturas),
 > sem o código final. IDs entre parênteses (`FR`, `AC`, `NFR`, `EC`, `A`, `R`,
 > `D`) apontam para a spec.
+> Premissa: v1 educacional/não comercial, sem autenticação/persistência,
+> conforme as decisões aprovadas da spec. Aprovação do plano não substitui
+> execução dos testes nem aceite final do produto.
 
 ---
 
@@ -60,6 +63,8 @@ src/
 ├── main.tsx                 # monta <App /> e importa index.css
 ├── index.css                # diretivas do Tailwind
 ├── App.tsx                  # composição das áreas e estado da unidade
+├── fixtures/
+│   └── weather.ts           # mock tipado temporário do módulo 06
 ├── components/
 │   ├── SearchForm.tsx
 │   ├── CityResults.tsx
@@ -84,10 +89,16 @@ src/
     └── weather.ts
 tests/
 ├── setup.ts                 # jest-dom (já referenciado por vite.config.ts)
-├── fixtures/                # respostas JSON da Open-Meteo, usadas por unit e E2E
+├── fixtures/
+│   └── openMeteo.json       # respostas/cenários compartilhados por unit e E2E
 ├── unit/                    # *.test.ts(x)
 └── e2e/                     # *.spec.ts
 ```
+
+`src/fixtures/weather.ts` só alimenta a demonstração do módulo 06. Na integração
+(T-21), remover seu import e os controles/estados temporários de `App`; remover
+o arquivo se não houver consumidor. `tests/fixtures/openMeteo.json` permanece
+como dado de teste, sem ser importado pela aplicação real. Ver ciclo em §5.1.
 
 | Arquivo                           | Responsabilidade                                                                                     | Cobre                                       |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------- |
@@ -232,6 +243,26 @@ export declare function mapForecastResponse(json: unknown): WeatherData;
 ---
 
 ## 5. Data Flow
+
+### 5.1 Implementação por etapa do laboratório
+
+| Etapa | Execução | Validação da entrega |
+| --- | --- | --- |
+| 06 — UI com mock | Tipos e funções puras → componentes por props → composição T-13 com fixture tipada e estado temporário. Sem services/hook como pré-requisitos. | Inspecionar UI completa, inicial/loading/vazio/erro/sucesso, callbacks, conversão e responsividade; zero requisições às APIs. Não comprova integração. |
+| 07 — API real | Transporte T-20 → geocoding/forecast → hook T-07 → substituição do mock em T-21. | Remover import/controles da demonstração, verificar válido/vazio/offline e retry reais. `unit` continua em `App`; apenas busca/clima migram ao hook. |
+| 08 — Testes | Setup/fixtures T-26 → libs/services/hook/componentes → E2E. | Suítes determinísticas com mocks no nível correto; executar testes e cobertura informativa, sem dependência de rede real. |
+| 09 — Hardening | A11y/contraste → resiliência/edge cases → medições e matriz complementar. | Corrigir falhas, repetir suites afetadas e registrar evidências; ver protocolo/checklists em §9.3/§9.4. |
+
+Os IDs e nomes concretos estão no [backlog](../tasks/weather-app-tasks.md).
+A demo pode usar variável/controles locais de estado e callbacks simulados,
+sem duplicar HTTP ou implementar uma segunda versão do hook. Após T-21, não
+há modo mock, fallback de erro para fixture ou estados de busca/clima duplicados
+em `App`. Componentes continuam apresentacionais; contratos finais não mudam.
+
+### 5.2 Fluxo da aplicação integrada
+
+O diagrama e a sequência abaixo descrevem o resultado do módulo 07, não
+pré-requisitos para construir a UI do módulo 06.
 
 ```mermaid
 flowchart TD
@@ -406,6 +437,12 @@ Regras de mapeamento:
 
 ## 7. State Management
 
+A tabela e os contratos abaixo são da aplicação integrada. No módulo 06,
+`App` pode controlar temporariamente os cenários de preview com a fixture.
+Essa exceção termina em T-21: busca/clima ficam exclusivamente em `useWeather`,
+texto/validação em `SearchForm` e unidade em `App`. A troca de fonte de dados
+não muda a unidade escolhida nem introduz persistência.
+
 | Estado                                      | Onde vive                                   | Motivo                                                                                 |
 | ------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Texto digitado e mensagem de validação      | `SearchForm` (`useState` local)             | Só interessa ao formulário.                                                            |
@@ -512,7 +549,6 @@ E2E cobre poucos fluxos completos.
 
 | Arquivo (`tests/unit/`) | Alvo                                        | Casos                                                                                                        |
 | ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `validation.test.ts`    | `validateQuery`                             | AC-01.3, AC-01.4, AC-01.5; EC-12 (100 aceita, 101 rejeita)                                                   |
 | `units.test.ts`         | `celsiusToFahrenheit`, `formatTemperature`  | AC-03.2 (23,6 → `24°C`), AC-05.2 (→ `74°F`), AC-04.4 (`58°F`, `80°F`), AC-05.5 (`32°F`, `14°F`), EC-14 (−0,4 → `0°C`), `null` → `—` |
 | `format.test.ts`        | `formatDayLabel`, `formatCityLabel` e demais | AC-04.2 (`Hoje, 18/11`, `qua, 19/11`), AC-02.4, `2,4 mm`, EC-08 (`—`)                                       |
 | `weatherCodes.test.ts`  | `describeWeatherCode`                       | Uma linha por grupo da tabela 2.2; AC-03.3; EC-15                                                            |
@@ -520,7 +556,7 @@ E2E cobre poucos fluxos completos.
 | `geocoding.test.ts`     | `searchCities`, `mapGeocodingResponse`      | Parâmetros (`count=5`, `language=pt`); codificação de `São Paulo` e `a&b=c` (EC-04); sem `results` → `[]` (EC-03) |
 | `forecast.test.ts`      | `getWeather`, `mapForecastResponse`         | Parâmetros (`timezone=auto`, `forecast_days=5`); resposta completa; campos ausentes (EC-08); 3 dias (AC-04.1); JSON inválido → `server` |
 | `useWeather.test.ts`    | Hook com services mockados                  | AC-02.3, AC-03.4, AC-06.5, EC-09, EC-11 (resposta antiga que chega depois é descartada)                      |
-| `App.test.tsx`          | Integração com services mockados            | AC-01.1, AC-01.2, AC-05.3 (alternar não chama `getWeather`), AC-05.4, EC-13, AC-06.1 a AC-06.4, AC-07.1, AC-07.2, EC-04 (`<script>` aparece como texto) |
+| `App.test.tsx`          | Componentes reais, validação e integração com services mockados | AC-01.1 a AC-01.5; EC-12 (2/100 aceita, 1/101 rejeita); AC-02.1 a AC-02.5; AC-05.1 a AC-05.6 (troca não chama nenhum service); AC-06.1 a AC-06.6; AC-07.1/AC-07.2; EC-04/EC-08/EC-09/EC-13 |
 
 Convenções (de `.github/instructions/testing.instructions.md`):
 
@@ -531,6 +567,13 @@ Convenções (de `.github/instructions/testing.instructions.md`):
   compartilhadas com o E2E. O cenário de seleção automática usa uma fixture com
   **um** resultado, porque "Curitiba" real devolve cinco.
 
+Agrupamento do laboratório: T-14 cobre conversão/geocoding; T-22,
+formatação/códigos; T-23, transporte/forecast; T-24, hook; T-15, componentes;
+T-16, E2E. A validação da busca é verificada na fronteira do formulário em
+`App.test.tsx`, incluindo os limites de `validateQuery`; não é obrigatório
+um arquivo separado para cada helper. `tests/setup.ts` e o JSON compartilhado
+são preparados em T-26, sem importar a fixture de UI na aplicação integrada.
+
 ### 9.2 E2E (Playwright)
 
 Todas as chamadas às duas APIs são interceptadas com `page.route` e respondidas
@@ -539,10 +582,15 @@ com fixtures. Os cenários rodam nos projetos `chromium` e `mobile`.
 | Cenário (`tests/e2e/`)                                                                                   | Spec                         |
 | -------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | Fluxo principal: buscar cidade com 1 resultado → clima e 5 dias → alternar para °F → `74°F`               | US-01, US-03, US-04, US-05   |
+| Busca com `{}` no geocoding → vazio anunciado → nova busca disponível                                    | AC-06.3, EC-03               |
 | Homônimos: `Santa Cruz` → 5 itens com região e país, sem seleção automática → escolher com Tab + Enter    | US-02, AC-02.1, AC-02.5, EC-10 |
 | Erro de rede: rota abortada → mensagem → **Tentar novamente** → sucesso                                   | US-06, AC-06.4, AC-06.5      |
-| Fuso: navegador com `timezoneId` diferente (ex.: `Pacific/Honolulu`) e fixture iniciando em `2025-11-18` → `Hoje, 18/11` | AC-04.5, R-04 |
+| Fuso: instante fixo 2025-11-18 01:00 UTC, navegador em `Pacific/Honolulu` → Tóquio `Hoje, 18/11`, São Paulo `Hoje, 17/11` | AC-04.5, R-04 |
 | Largura de 320 px com fixture de nome longo: sem rolagem horizontal e o nome quebra linha                 | US-07, NFR-01, EC-12         |
+
+Concentrar cenários em `weather.spec.ts` e `edge-cases.spec.ts`, incluindo
+375×812 do roteiro e o perfil iPhone 13/WebKit existente. Não substituir o
+projeto mobile por desktop; isso continua sem comprovar dispositivos reais.
 
 ### 9.3 Verificações manuais
 
@@ -554,10 +602,44 @@ com fixtures. Os cenários rodam nos projetos `chromium` e `mobile`.
 | NFR-04  | Lighthouse (perfil móvel) sobre `pnpm build && pnpm preview`.                     |
 | NFR-06  | Chromium e WebKit cobertos pelo E2E; Firefox e Edge verificados manualmente.      |
 
+Protocolo de evidências:
+
+- **NFR-01/02/03:** percorrer busca, escolha, unidade e retry por teclado e
+  leitor de tela; registrar foco/anúncios. Medir alvos em CSS px e contraste
+  por elemento sobre fundo efetivo, com ferramenta, razão e limite aplicável.
+  Inspecionar 320–1920 px; lint e screenshots não substituem estas medições.
+- **NFR-04:** build em preview, Lighthouse móvel/4G e trace/automação para
+  observar os marcos definidos na spec §5.1. Registrar navegação → busca/
+  unidade operacionais (≤ 3 s) e seleção → cidade/seis campos atuais
+  renderizados (≤ 2 s), ferramenta, timestamps e rede. O segundo usa provedor
+  disponível; mocks, score Lighthouse e duração HTTP isolada não são prova.
+- **NFR-06:** separar a matriz de sessão (Chromium/mobile emulado) da matriz
+  de aceite (duas últimas versões dos navegadores da spec). Registrar versão,
+  SO/dispositivo, real/emulado e resultado por fluxo. Safari/iOS real, Android
+  e versões indisponíveis exigem sessão complementar; não reduzir a matriz.
+- **NFR-07/10:** revisar HTTPS, armazenamento, tratamento textual, origens
+  de rede e termos de uso educacional/atribuição. Registrar o terceiro
+  Google Fonts do template; a decisão sobre fonte continua em §10.2.
+
+Tempo de laboratório é indicativo. Se uma verificação não couber ou faltar
+ambiente/ferramenta, registrar **pendente**, responsável e sessão complementar.
+Não declarar conformidade final até obter evidência e corrigir falhas.
+
 ### 9.4 Comandos
 
 `pnpm lint`, `pnpm build`, `pnpm test` e `pnpm test:e2e`. A cobertura
 (`pnpm test:coverage`) é informativa, sem limite mínimo obrigatório.
+
+Executar lint/build/unit em toda tarefa de código; em 08/09, também E2E.
+Nos módulos 06/07, inspecionar os cenários da etapa e executar os testes já
+existentes. Se a suíte/setup ainda não existir e `pnpm test` falhar, registrar
+a saída como pendência de T-26 e dos testes do módulo 08, sem alterar o runner,
+criar teste trivial ou anunciar que passou.
+
+Avanço didático para a etapa seguinte não equivale a conclusão técnica nem
+aceite final: as pendências continuam abertas. Em 08/09, suíte/setup e todos
+os comandos devem estar operacionais; a aprovação da v1 exige testes,
+verificações manuais e medições dos NFRs, não apenas o checklist automático.
 
 ---
 

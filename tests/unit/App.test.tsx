@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App';
+import CityResults from '../../src/components/CityResults';
 import { getWeather, mapForecastResponse } from '../../src/services/forecast';
 import { searchCities } from '../../src/services/geocoding';
 import { ServiceError } from '../../src/services/http';
@@ -120,11 +121,67 @@ describe('interface integrada', () => {
       '<script>cidade</script>, Portugal',
     );
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
-    expect(await screen.findByRole('region', { name: 'Clima atual' })).toHaveTextContent(
-      '<script>cidade</script>, Portugal',
-    );
+    expect(
+      await screen.findByRole('heading', { name: '<script>cidade</script>, Portugal' }),
+    ).toBeVisible();
     expect(forecast.mock.calls.map(([selected]) => selected)).toEqual([other, other]);
     expect(find).toHaveBeenCalledTimes(1);
+  });
+
+  it('recolhe resultados após seleção e permite reabri-los sem nova busca', async () => {
+    const other = { ...city, id: 2, name: 'Outra cidade' };
+    find.mockResolvedValueOnce([city, other]).mockResolvedValueOnce([city, other]);
+    const user = userEvent.setup();
+    render(<App />);
+    const input = screen.getByRole('textbox', { name: 'Cidade' });
+    await user.type(input, 'Curitiba{Enter}');
+    const toggle = await screen.findByRole('button', { name: /cidades encontradas/i });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'Curitiba, Paraná, Brasil' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Outra cidade, Paraná, Brasil' })).toBeNull();
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'Outra cidade, Paraná, Brasil' })).toBeVisible();
+    expect(find).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Outra cidade, Paraná, Brasil' }));
+    await screen.findByRole('heading', { name: 'Outra cidade, Paraná, Brasil' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(find).toHaveBeenCalledTimes(1);
+    expect(forecast).toHaveBeenCalledTimes(2);
+    await user.clear(input);
+    await user.type(input, 'outra{Enter}');
+    expect(
+      await screen.findByRole('button', { name: 'Outra cidade, Paraná, Brasil' }),
+    ).toBeVisible();
+  });
+
+  it('inicia recolhida a lista de cidade selecionada automaticamente', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: 'Cidade' }), 'Curitiba{Enter}');
+    const toggle = await screen.findByRole('button', { name: /cidades encontradas/i });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'Curitiba, Paraná, Brasil' })).toBeVisible();
+    expect(find).toHaveBeenCalledTimes(1);
+    expect(forecast).toHaveBeenCalledTimes(1);
+  });
+
+  it('abre novos resultados mesmo quando a lista anterior não foi desmontada', async () => {
+    const user = userEvent.setup();
+    const other = { ...city, id: 2, name: 'Outra cidade' };
+    const { rerender } = render(<CityResults cities={[city, other]} onSelect={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: 'Curitiba, Paraná, Brasil' }));
+    expect(screen.getByRole('button', { name: /cidades encontradas/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    rerender(<CityResults cities={[city, other]} onSelect={vi.fn()} />);
+    expect(screen.getByRole('button', { name: /cidades encontradas/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 
   it('aplica unidade antes e durante o carregamento sem novas consultas', async () => {

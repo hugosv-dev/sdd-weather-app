@@ -1,6 +1,6 @@
 export default function Attribution() {
   return (
-    <footer className="mt-10 border-t border-white/10 py-5 text-sm text-slate-300">
+    <footer className="mt-10 py-5 text-center text-sm text-slate-300">
       <a
         href="https://open-meteo.com/"
         target="_blank"

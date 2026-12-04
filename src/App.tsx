@@ -14,19 +14,23 @@ export default function App() {
   const { search, weather, searchCities, selectCity, retrySearch, retryWeather } = useWeather();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <header className="mb-8">
-        <p className="text-sm font-medium uppercase tracking-widest text-accent-400">
-          Seu tempo, em um olhar
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Weather App</h1>
-        <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-end">
-          <SearchForm onSearch={searchCities} />
-          <UnitToggle unit={unit} onChange={setUnit} />
+    <div className="min-h-screen">
+      <header className="border-b border-white/10">
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="flex items-center gap-2 text-lg font-bold">
+            <span aria-hidden="true" className="text-2xl">
+              ☀️
+            </span>
+            WeatherView
+          </h1>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <SearchForm onSearch={searchCities} />
+            <UnitToggle unit={unit} onChange={setUnit} />
+          </div>
         </div>
       </header>
-      <main>
-        <div className="mb-6 space-y-3">
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <div className="space-y-3">
           {search.status === 'idle' && weather.status === 'idle' && (
             <StatusMessage kind="status" message="Busque uma cidade para ver o clima." />
           )}
@@ -48,8 +52,8 @@ export default function App() {
           <CityResults cities={search.results} onSelect={selectCity} />
         )}
         <WeatherPanel weather={weather} unit={unit} onRetry={retryWeather} />
+        <Attribution />
       </main>
-      <Attribution />
     </div>
   );
 }

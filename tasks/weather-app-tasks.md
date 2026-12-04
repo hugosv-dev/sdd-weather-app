@@ -1,6 +1,6 @@
 # Backlog de tarefas — Weather App
 
-> **Fase:** Tasks · **Status:** pendente de implementação.
+> **Fase:** Code (módulo 06) · **Status:** UI implementada; aceite completo de testes pendente.
 > Fontes: [spec](../specs/weather-app-spec.md), [plano](../plans/weather-app-plan.md)
 > e [referência de numeração](../workshop/module-05-tasks/solution.md).
 
@@ -42,6 +42,25 @@ existentes. Não criar testes triviais nem alterar o runner para ocultar falhas.
 As limitações de tempo, ambiente e aceite estão ao final.
 
 ## Módulo 06 — UI completa com dados mock
+
+**Situação:** T-01 a T-04, T-08 a T-13 e T-19 implementadas. A verificação
+6.8 permite avanço didático ao 07 conforme plano §9.4, mas não está toda
+verde: `pnpm test` não encontra suíte; T-26 e os testes do módulo 08 permanecem
+pendentes. A integração/API e as verificações de hardening não foram executadas.
+
+Evidências da entrega (2026-12-04):
+
+| Verificação | Resultado observado |
+| --- | --- |
+| `pnpm lint` / `pnpm build` | Aprovados após habilitar parser Tailwind no Biome e tipos Vite para CSS. |
+| `pnpm test` | Código de saída 1: `No test files found`. Nenhum teste trivial ou mudança de runner foi adicionado. |
+| Busca e conversão no navegador | Vazio/espaços, 1/101 rejeitados; 2/100 aceitos; trim/Enter/clique, homônimos e retry conferidos. 23,6 → `24°C`/`74°F`, mín/máx → `58°F`/`80°F`; outros campos não mudam. |
+| Cenários locais | Completo, parcial (3 dias), sem atual, vazio, erro de busca/clima e loading controlado verificados. Preferência em loading/entre cidades; recarga em Celsius. Zero requisições às APIs meteorológicas. |
+| Layout em Chromium headless | 320, 375, 768, 1024 e 1920 CSS px, com nome longo, completo/parcial/erro/loading: `scrollWidth = clientWidth`; grid 2/3/5 colunas. Todos os controles medidos com altura ≥ 44 px e largura ≥ 49 px. |
+| Contraste composto | 77 amostras de texto na tela completa: mínimo 6,65:1; bordas de controles mínimo 6,61:1; placeholder 7,45:1. Cálculo com cores computadas e composição alfa sobre o fundo uniforme efetivo. Não equivale a auditoria de todas as combinações/estados WCAG. |
+| Teclado e datas | Tab/Enter/Espaço na busca/unidade/seleção/retry e foco visível de 2 px conferidos. Em Honolulu, `Hoje, 18/11` e `qua, 19/11` preservados. Roles e nomes acessíveis inspecionados; escuta com leitor de tela e demais navegadores ficam para T-17/T-25. |
+
+O roteiro de reprodução está no [README](../README.md#demonstração-do-módulo-06).
 
 ### T-01 — Definir tipos do domínio e fixture de UI
 
